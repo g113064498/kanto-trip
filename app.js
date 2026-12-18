@@ -262,7 +262,7 @@ document.addEventListener('click', async e => {
   if (act === 'edit') open(list, db[list].find(x => x.id === id));
   if (act === 'remove') { const { list: l, row } = editing; db[l] = db[l].filter(x => x.id !== row.id); close(); changed(); toast('已刪除'); }
   if (act === 'drop') { const p = db.pool.find(x => x.id === id); if (p && confirm(`確定刪除候選「${p.title}」？已排入的行程會保留。`)) { db.pool = db.pool.filter(x => x.id !== id); changed(); toast('已刪除'); } }
-  if (act === 'plan') { const p = db.pool.find(x => x.id === id), H = [...db.hotels].sort((a, b) => a.checkIn.localeCompare(b.checkIn)), h = ['鎌倉', '橫濱'].includes(p.area) ? H[0] : H.at(-1); open('events', { ...DEF.events(), title: p.title, category: p.category, cost: p.cost, location: p.location, desc: p.desc, photo: p.photo, poolId: p.id, day: h ? h.checkIn : day }, true); }
+  if (act === 'plan') { const p = db.pool.find(x => x.id === id), H = [...db.hotels].sort((a, b) => a.checkIn.localeCompare(b.checkIn)), h = H.find(x => x.area === p.area) || (['鎌倉', '橫濱'].includes(p.area) ? H[0] : H.at(-1)); open('events', { ...DEF.events(), title: p.title, category: p.category, cost: p.cost, location: p.location, desc: p.desc, photo: p.photo, poolId: p.id, day: h ? h.checkIn : day }, true); }
   if (act === 'want') { const s = db.souvenirs.find(x => x.id === id); s[b.dataset.p] = !s[b.dataset.p]; changed(); }
   if (act === 'copy') { try { await navigator.clipboard.writeText(b.dataset.text); toast('已複製'); } catch { toast('複製失敗，請長按文字手動複製'); } }
   if (act === 'export') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' })); a.download = 'japan-trip-backup.json'; a.click(); }
